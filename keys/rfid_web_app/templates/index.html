@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>RFID Terminal</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: white;
+        }
+
+        header {
+            background-color: white;
+            border-top: 8px solid #0078a0;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header img {
+            height: 40px;
+        }
+
+        nav a {
+            margin-left: 20px;
+            text-decoration: none;
+            front-weight: bold;
+            color: #0078a0;
+        }
+
+        main {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        input {
+            padding: 10px;
+            width: 300px;
+            font-size: 18px;
+        }
+
+        #response {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .late {
+            color:red;
+            font-size: 28px;
+            font-size: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="/logo.png" alt="Grassau Logo">
+        <nav>
+            <a href="/register">Registrierung neuer Benutzer</a>
+            <a href="/logs">Protokolle Anzeigen</a>
+            <a href="/users">Benutzerverwaltung</a>
+        </nav>
+    </header>
+    <main>
+        <h2>Bitte geben Sie den RFID-Code ein</h2>
+        <input type="text" id="rfidInput" placeholder="RFID-Code" autofocus autocomplete="off">
+        <div id="response"></div>
+    </main>
+
+    <script>
+        const input = document.getElementById("rfidInput");
+        const response = document.getElementById("response");
+
+        input.addEventListener("input", () => {
+            const rfid = input.value.trim();
+
+            if (rfid.length >= 6) {
+                fetch("/log", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ rfid_tag: rfid })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    response.textContent = data.message;
+
+                    if (data.message.includes("zu spät")) {
+                        response.classList.add("late");
+                    } else {
+                        response.classList.remove("late");
+                    }
+
+
+                    input.value = "";
+                    input.focus();
+                })
+                .catch(() => {
+                    response.textContent = "Fehler bei der Verbindung.";
+                    input.value = "";
+                    input.focus();
+                });
+            }
+        });
+
+        window.onload = () => {
+            input.focus();
+            setInterval(() => input.focus(), 1000);
+        };
+    </script>
+</body>
+</html>
